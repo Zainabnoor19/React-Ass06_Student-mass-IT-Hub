@@ -60,7 +60,6 @@ const AdminDashboard = () => {
 
   // UI states
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
 
   useEffect(() => {
     checkAdminAccess();
@@ -320,48 +319,57 @@ const AdminDashboard = () => {
     setShowImageModal(true);
   };
 
-  // Complaint Functions
-  const updateComplaintStatus = async (id, status) => {
-    setUpdating(true);
-    try {
-      const { error } = await supabase
-        .from('complaints')
-        .update({ status })
-        .eq('id', id);
+ // Complaint Functions - SIMPLE VERSION
+const updateComplaintStatus = async (id, status) => {
+  setUpdating(true);
+  try {
+    console.log('Updating complaint:', id, 'to status:', status);
+    
+    const { error } = await supabase
+      .from('complaints')
+      .update({ status })
+      .eq('id', id);
 
-      if (error) throw error;
-
-      setComplaints(complaints.map(c => 
-        c.id === id ? { ...c, status } : c
-      ));
-
-      setStats(prev => ({
-        ...prev,
-        pendingComplaints: prev.pendingComplaints - (status !== 'pending' ? 1 : 0)
-      }));
-
-      await Swal.fire({
-        icon: 'success',
-        title: 'Updated!',
-        text: `Complaint ${status} successfully!`,
-        timer: 2000,
-        showConfirmButton: false,
-        toast: true,
-        position: 'top-end'
-      });
-    } catch (error) {
-      console.error('Error updating complaint:', error);
-      await Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: 'Error updating status: ' + error.message,
-        confirmButtonColor: '#0066b3'
-      });
-    } finally {
-      setUpdating(false);
+    if (error) {
+      console.error('Supabase update error:', error);
+      throw error;
     }
-  };
 
+    // Update local state
+    setComplaints(complaints.map(c => 
+      c.id === id ? { ...c, status } : c
+    ));
+
+    // Update stats
+    setStats(prev => ({
+      ...prev,
+      pendingComplaints: complaints.filter(c => 
+        c.id !== id ? c.status === 'pending' : false
+      ).length
+    }));
+
+    await Swal.fire({
+      icon: 'success',
+      title: 'Updated!',
+      text: `Complaint ${status} successfully!`,
+      timer: 2000,
+      showConfirmButton: false,
+      toast: true,
+      position: 'top-end'
+    });
+
+  } catch (error) {
+    console.error('Error updating complaint:', error);
+    await Swal.fire({
+      icon: 'error',
+      title: 'Error',
+      text: 'Error updating status: ' + error.message,
+      confirmButtonColor: '#0066b3'
+    });
+  } finally {
+    setUpdating(false);
+  }
+};
   // Volunteer Functions
   const updateVolunteerStatus = async (id, status) => {
     setUpdating(true);
@@ -528,16 +536,14 @@ const AdminDashboard = () => {
     const matchesSearch = c.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          c.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          c.campus?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    return matchesSearch;
   });
 
   const filteredVolunteers = volunteers.filter(v => {
     const matchesSearch = v.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          v.event?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          v.roll_no?.includes(searchTerm);
-    const matchesStatus = statusFilter === 'all' || v.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    return matchesSearch;
   });
 
   const filteredResponses = responses.filter(r => 
@@ -711,7 +717,7 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          {/* Search and Filter Bar */}
+          {/* Search Bar - Dropdown removed */}
           <div className="p-4 border-b border-slate-100 bg-slate-50/50">
             <div className="flex flex-col md:flex-row gap-4">
               <div className="relative flex-1">
@@ -724,22 +730,6 @@ const AdminDashboard = () => {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              
-              {(activeTab === 'complaints' || activeTab === 'volunteers' || activeTab === 'responses') && (
-                <select
-                  className="px-4 py-2 border border-slate-200 rounded-xl focus:border-[#0066b3] outline-none"
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                >
-                  <option value="all">All Status</option>
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                  <option value="resolved">Resolved</option>
-                  <option value="contacted">Contacted</option>
-                  <option value="closed">Closed</option>
-                </select>
-              )}
             </div>
           </div>
 
@@ -963,7 +953,7 @@ const AdminDashboard = () => {
                     <AlertCircle className="mx-auto text-slate-400 mb-3" size={40} />
                     <p className="text-slate-500 font-bold">No complaints found</p>
                     <p className="text-xs text-slate-400 mt-1">
-                      {complaints.length === 0 ? 'No complaints in database' : 'No complaints match your filters'}
+                      {complaints.length === 0 ? 'No complaints in database' : 'No complaints match your search'}
                     </p>
                   </div>
                 ) : (
@@ -1139,17 +1129,6 @@ const AdminDashboard = () => {
                       </div>
                       
                       <div className="flex flex-col gap-2 min-w-[140px]">
-                        <select
-                          className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-bold focus:border-[#0066b3] outline-none"
-                          value={response.status}
-                          onChange={(e) => updateResponseStatus(response.id, e.target.value)}
-                        >
-                          <option value="pending">Pending</option>
-                          <option value="contacted">Contacted</option>
-                          <option value="resolved">Resolved</option>
-                          <option value="closed">Closed</option>
-                        </select>
-                        
                         <a
                           href={`mailto:${response.responder_email}?subject=Re: Your response about lost item&body=Dear ${response.responder_name},%0D%0A%0D%0AThank you for your response. We are contacting you regarding your message:%0D%0A%0D%0A"${response.message}"%0D%0A%0D%0ARegards,%0D%0ASaylani Admin Team`}
                           className="w-full px-3 py-2 bg-[#0066b3] text-white rounded-lg text-xs font-bold hover:bg-[#005291] transition-colors text-center"

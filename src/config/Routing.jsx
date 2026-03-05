@@ -2,6 +2,7 @@ import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AdminDashboard from "../pages/AdminDashboard";
 import Home from "../pages/Home";
+import About from "../pages/About"; // Naya About page import kiya
 import Login from "../auth/Login";
 import Signup from "../auth/Signup";
 import Logout from "../auth/Logout";
@@ -15,7 +16,7 @@ const Routing = () => {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Default Route */}
+        {/* Default Route: Pehle signup par le jaye */}
         <Route path="/" element={<Navigate to="/signup" replace />} />
         
         {/* Auth Routes */}
@@ -23,26 +24,24 @@ const Routing = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/logout" element={<Logout />} />
         
-        {/* Conditional Pages */}
+        {/* Main Pages */}
+        <Route path="/home" element={<Home />} />
+        <Route path="/about" element={<About />} /> {/* About Route Add Ho Gaya */}
         <Route path="/dashboard" element={<AdminDashboard />} />
-        <Route path="/home" element={<Home />} />           {/* Student yahan ayega */}
         
         {/* --- LOST & FOUND ROUTES --- */}
         <Route path="/lost-found-form" element={<LostFoundForm />} />
         <Route path="/lost-found-list" element={<LostFoundList />} />
 
-        {/* --- Complaint Form ROUTES --- */}
+        {/* --- COMPLAINT ROUTES --- */}
         <Route path="/complaint-form" element={<ComplaintForm />} />
 
-        {/* --- Volunteer Form ROUTES --- */}
+        {/* --- VOLUNTEER ROUTES --- */}
         <Route path="/volunteer-form" element={<VolunteerForm />} />
-
-
-        
-        {/* Catch-all redirect to Login */}
-        <Route path="*" element={<Navigate to="/login" replace />} />
-
         <Route path="/my-volunteer-status" element={<MyVolunteerStatus />} />
+        
+        {/* Catch-all redirect to Login: Agar koi galat URL likhe */}
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );

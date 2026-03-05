@@ -27,13 +27,14 @@ const ComplaintForm = () => {
     'Other'
   ];
 
+  // Updated campuses array with new options
   const campuses = [
-    'Bahadurabad',
-    'Gulshan',
-    'North Nazimabad',
-    'Korangi',
-    'Malir',
-    'Landhi'
+    'Numaish Campus',
+    'Aliabad Female Campus',
+    'Malir Campus',
+    'Paposh Campus',
+    'North Karachi Campus',
+    'Gulshan Campus'
   ];
 
   const handleSubmit = async (e) => {
@@ -138,7 +139,7 @@ const ComplaintForm = () => {
                 </select>
               </div>
 
-              {/* Campus Dropdown */}
+              {/* Campus Dropdown - Updated */}
               <div>
                 <label className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase mb-2">
                   <MapPin size={14} /> Campus *

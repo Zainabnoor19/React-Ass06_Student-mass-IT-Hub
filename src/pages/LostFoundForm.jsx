@@ -19,6 +19,16 @@ const LostFoundForm = () => {
     status: 'Lost',
   });
 
+  // Updated campuses array with new options
+  const campuses = [
+    'Numaish Campus',
+    'Aliabad Female Campus',
+    'Malir Campus',
+    'Paposh Campus',
+    'North Karachi Campus',
+    'Gulshan Campus'
+  ];
+
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -171,9 +181,9 @@ const LostFoundForm = () => {
                 onChange={(e) => setFormData({...formData, campus: e.target.value})}
               >
                 <option value="">Select Campus</option>
-                <option value="Bahadurabad">Bahadurabad</option>
-                <option value="Gulshan">Gulshan</option>
-                <option value="North Nazimabad">North Nazimabad</option>
+                {campuses.map((campus) => (
+                  <option key={campus} value={campus}>{campus}</option>
+                ))}
               </select>
             </div>
 
